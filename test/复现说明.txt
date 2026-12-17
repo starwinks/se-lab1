@@ -1,0 +1,33 @@
+实验环境：WSL2 Linux，Python 3.12.3。分析与模糊测试依赖可安装到独立虚拟环境：
+    pip install pylint==4.1.5 z3-solver==5.5.0.0 coverage==7.18.0 atheris==3.1.0
+
+从仓库根目录运行，或解压 ZIP 后将 project/code 作为项目路径，analyze 和 test 使用压缩包内的对应路径。
+基线源码使用提交 2e49f5f，修复源码见 47e7c77，CI 配置见 460a8c8。
+将基线的 code/ 放在 BASE，将修复版的 code/ 放在 FIXED。以下路径中的 BASE 和 FIXED 替换为实际目录。
+
+静态分析（分别在基线、变体和修复版目录运行）：
+    pylint --disable=all --enable=E,W --output-format=json qixing
+植入对照（MUTANT 应为不存在的临时目录）：
+    python analyze/mutate.py BASE MUTANT
+形式化检查：
+    python analyze/Z3/check_rules.py BASE/qixing/domain.py
+    python analyze/Z3/check_rules.py MUTANT/qixing/domain.py --mutations
+    python analyze/Z3/check_rules.py FIXED/qixing/domain.py
+
+覆盖率（在 FIXED 目录运行）：
+    coverage run --branch --source=qixing -m unittest tests.test_amounts
+    coverage json --include='*/domain.py' -o coverage.json
+检查 files → qixing/domain.py → functions → cents → summary。
+
+修复后单元及集成测试（在 FIXED 目录运行）：
+    python -m unittest discover -s tests -v
+修复前测试：临时将 test_amounts.py 和 test_catalog_boundaries.py 复制进 BASE/tests，
+然后在 BASE 运行 python -m unittest tests.test_amounts tests.test_catalog_boundaries -v。
+
+单个模糊测试输入复测（用 BASE 或 FIXED 指向实际项目）：
+    PYTHONPATH=FIXED python test/fuzz_dates.py test/crash-date.bin
+初次与回归测试：先复制 test/corpus 到临时目录，以免覆盖种子目录，然后：
+    PYTHONPATH=FIXED python test/fuzz_dates.py -seed=924 -runs=10000 临时种子目录
+基线运行会以 77 退出并记录输入，修复版完成 10000 次。输入 00 映射到 date.max。
+
+CI 记录：https://github.com/starwinks/se-lab1/actions/workflows/ci.yml

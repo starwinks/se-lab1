@@ -1,0 +1,32 @@
+以下为实际运行输出摘录.
+
+基线回归
+OverflowError: date value out of range
+AssertionError: 12000 != 12345
+AssertionError: BusinessError not raised
+FAILED (failures=4, errors=1)
+
+修复后测试
+Ran 23 tests in 7.329s
+OK
+
+覆盖率
+cents covered_lines: 12
+cents num_statements: 12
+cents covered_branches: 4
+cents num_branches: 4
+cents percent_covered: 100.0
+
+模糊测试与重放
+原版首次运行
+OverflowError: date value out of range
+Base64: AA==
+Exit status 77
+原版重放
+OverflowError: date value out of range
+Exit status 77
+修复版重放
+Executed test/crash-date.bin in 0 ms
+修复版连续运行
+#10000	DONE   cov: 16 ft: 16 corp: 2/2b lim: 98 exec/s: 2500 rss: 46Mb
+Done 10000 runs in 4 second(s)

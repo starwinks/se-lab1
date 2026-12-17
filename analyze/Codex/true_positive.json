@@ -1,0 +1,38 @@
+{
+  "1": {
+    "Sample": "原版",
+    "CWE": "CWE-1339",
+    "name": "金额验证受 Decimal 精度影响",
+    "File": "code/qixing/domain.py",
+    "Line": 104,
+    "At": "scaled = amount * 100",
+    "Evidence": "带非零尾数的长小数被默认精度舍入，测试期望 BusinessError，旧版实际接受。"
+  },
+  "2": {
+    "Sample": "原版",
+    "CWE": "CWE-190",
+    "name": "默认日期跨出日历上界",
+    "File": "code/qixing/catalog.py",
+    "Line": 156,
+    "At": "return start, start + timedelta(days=2)",
+    "Evidence": "Atheris 生成 00，映射到 date.max。旧版抛 OverflowError，修复后返回最后一个合法区间。"
+  },
+  "3": {
+    "Sample": "原版",
+    "CWE": null,
+    "name": "详情页继续展示已停售的报价入口",
+    "File": "code/qixing/catalog.py",
+    "Line": 106,
+    "At": "prices = InventoryService.quote(db, stay)",
+    "Evidence": "后台停售后重新打开原行程详情，旧版仍返回价格和预订入口。真实提交有复核；修复在详情读取时同样核对。"
+  },
+  "4": {
+    "Sample": "植入",
+    "CWE": null,
+    "name": "库存计算漏减维修",
+    "File": "code/qixing/domain.py",
+    "Line": 196,
+    "At": "return max(0, self.total - self.occupied)",
+    "Evidence": "total=1、occupied=0、repairs=1 时，正确余量为 0，变体返回 1。"
+  }
+}

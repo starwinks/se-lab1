@@ -1,0 +1,20 @@
+{
+  "1": {
+    "Sample": "原版",
+    "CWE": null,
+    "name": "W0135 contextmanager-generator-missing-cleanup",
+    "File": "code/qixing/storage.py",
+    "Line": 99,
+    "At": "with self.transaction() as db:",
+    "Evidence": "第 99 行报告所指的事务进入后，由 contextlib 恢复 yield 并完成初始化的事务退出。成功、回滚和失败审计均有 SQLite 测试。"
+  },
+  "2": {
+    "Sample": "原版",
+    "CWE": null,
+    "name": "W0221 arguments-differ",
+    "File": "code/qixing/web.py",
+    "Line": 365,
+    "At": "def log_message(self, fmt, *args):",
+    "Evidence": "父类调用日志钩子时按位置传递格式串和可变参数。两个签名均支持实际使用方式，fmt 的命名差异未造成项目缺陷。"
+  }
+}

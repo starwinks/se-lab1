@@ -1,0 +1,11 @@
+{
+  "1": {
+    "Sample": "植入",
+    "CWE": null,
+    "name": "E0602 undefined-variable",
+    "File": "code/qixing/domain.py",
+    "Line": 162,
+    "At": "return missing_total",
+    "Evidence": "Pylint 实际报出未定义变量。变体访问 BookingRevision.total 会抛 NameError。"
+  }
+}

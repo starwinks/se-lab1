@@ -1,0 +1,11 @@
+{
+  "1": {
+    "Sample": "原版",
+    "CWE": null,
+    "name": "省略存储约束后出现释放越界",
+    "File": "code/qixing/schema.sql",
+    "Line": 42,
+    "At": "occupied INTEGER NOT NULL DEFAULT 0 CHECK(occupied BETWEEN 0 AND total),",
+    "Evidence": "无约束时 total=0, occupied=2 是反例。数据库的 CHECK 保证 occupied<=total；补上后反例不可满足。"
+  }
+}

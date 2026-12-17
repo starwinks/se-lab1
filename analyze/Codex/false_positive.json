@@ -1,0 +1,11 @@
+{
+  "1": {
+    "Sample": "原版",
+    "CWE": "CWE-89",
+    "name": "将参数占位符误判为直接拼接输入",
+    "File": "code/qixing/catalog.py",
+    "Line": 24,
+    "At": "WHERE i.room_type=? AND i.night IN ({\",\".join(\"?\" for _ in nights)})\"\"\",",
+    "Evidence": "供复核的候选告警：模板仅拼接固定 ? 占位符，各个日期均由数据库参数绑定，用户输入未进入 SQL 文本。"
+  }
+}

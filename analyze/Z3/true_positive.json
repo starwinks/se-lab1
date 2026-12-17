@@ -1,0 +1,20 @@
+{
+  "1": {
+    "Sample": "植入",
+    "CWE": "CWE-193",
+    "name": "30 分钟边界提前到期",
+    "File": "code/qixing/domain.py",
+    "Line": 179,
+    "At": "return self.state == BookingState.PENDING and instant >= self.deadline",
+    "Evidence": "在 pending=true、等待起点为 0、当前为 1800000000 微秒时，变体判超时。"
+  },
+  "2": {
+    "Sample": "植入",
+    "CWE": null,
+    "name": "库存计算漏减维修",
+    "File": "code/qixing/domain.py",
+    "Line": 196,
+    "At": "return max(0, self.total - self.occupied)",
+    "Evidence": "total=1、occupied=0、repairs=1 时，正确余量为 0，变体返回 1。"
+  }
+}
