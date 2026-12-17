@@ -1,0 +1,33 @@
+name: Qixing tests
+
+# Verify main on pushes and changes proposed through pull requests.
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: Build and run tests
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        # The application and its unittest suite live under code/.
+        working-directory: code
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v6.0.2
+      - name: Set up Python
+        uses: actions/setup-python@v6.2.0
+        with:
+          python-version: '3.12'
+      - name: Compile Python sources
+        run: python -m compileall -q qixing
+      - name: Run all unit and integration tests
+        run: python -m unittest discover -s tests -v
+      - name: Build executable archive
+        run: python build.py
