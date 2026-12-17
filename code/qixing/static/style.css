@@ -138,7 +138,7 @@ button, summary { cursor: pointer; }
 .login-panel h1 { font-size: clamp(2rem, 4.1vw, 3rem); }
 
 .stack, .reservation-layout, .reservation-main, .reservation-aside { display: grid; gap: .9rem; align-content: start; min-width: 0; }
-.stack, .demo-accounts { margin-top: 1rem; }
+.stack { margin-top: 1rem; }
 .stack > button { justify-self: start; }
 .filters, .actions { display: flex; flex-wrap: wrap; align-items: end; gap: .75rem; margin-top: .75rem; }
 details[open] > summary { margin-bottom: .75rem; }

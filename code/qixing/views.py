@@ -205,10 +205,7 @@ def login(csrf, next_url=""):
         '<section class="wrap login-layout">'
         f'<div class="login-media">{photo("login-room.jpg", "靠窗的酒店客房")}</div>'
         '<div class="login-panel"><h1>登录栖行</h1>'
-        f'{login_form}<details class="demo-accounts"><summary>查看演示账号</summary>'
-        "<p>顾客 <code>guest</code><br>酒店前台 <code>staff</code><br>"
-        "平台管理员 <code>admin</code><br>统一密码 <code>qixing-demo</code></p>"
-        "</details></div></section>"
+        f"{login_form}</div></section>"
     )
 
 

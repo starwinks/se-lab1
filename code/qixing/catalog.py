@@ -1,7 +1,7 @@
 """Catalog search and authoritative nightly stock calculations."""
 
 from collections.abc import Iterable
-from datetime import timedelta
+from datetime import date, timedelta
 
 from .domain import BusinessError, DailyInventory, NightPrice, Stay
 from .storage import one
@@ -32,10 +32,13 @@ class InventoryService:
         }
 
     @classmethod
-    def quote(cls, db, stay: Stay) -> tuple[NightPrice, ...]:
+    def quote(cls, db, stay: Stay, *, require_available=False) -> tuple[NightPrice, ...]:
         days = cls.days(db, stay.room_type, stay.nights)
         if len(days) != len(stay.nights):
             raise BusinessError("部分住宿日尚未开放预订.")
+        if require_available:
+            for stock in days.values():
+                stock.check_sale(1)
         return tuple(NightPrice(night, days[night].price) for night in stay.nights)
 
     @staticmethod
@@ -100,11 +103,21 @@ class CatalogQuery:
             "房型不存在.",
         )
 
+    @classmethod
+    def validate_offer(cls, db, stay, expected_hotel=None):
+        item = cls.room_type(db, stay.room_type)
+        if expected_hotel is not None and item["hotel_id"] != expected_hotel:
+            raise BusinessError("修改仅支持同酒店房型.")
+        if item["closed"]:
+            raise BusinessError("该酒店已暂停接受预订.")
+        if stay.guests > item["max_guests"]:
+            raise BusinessError("人数超过该房型容量.")
+        return item
+
     def detail(self, stay: Stay):
         with self.database.read() as db:
-            room = self.room_type(db, stay.room_type)
-            prices = InventoryService.quote(db, stay)
-            return room, prices
+            room = self.validate_offer(db, stay)
+            return room, InventoryService.quote(db, stay, require_available=True)
 
     def search(self, start, end, guests=1, city="", room="", minimum=0, maximum=3_000_000_000):
         nights = (end - start).days
@@ -153,4 +166,5 @@ class CatalogQuery:
                 (today.isoformat(),),
             ).fetchone()[0]
         start = today if first is None else max(today, today.fromisoformat(first))
-        return start, start + timedelta(days=2)
+        start = min(start, date.max - timedelta(days=1))
+        return start, start + timedelta(days=min(2, (date.max - start).days))

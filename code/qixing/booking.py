@@ -96,17 +96,6 @@ class BookingService:
         self.database = database
 
     @staticmethod
-    def validate_offer(db, stay, expected_hotel=None):
-        item = CatalogQuery.room_type(db, stay.room_type)
-        if expected_hotel is not None and item["hotel_id"] != expected_hotel:
-            raise BusinessError("修改仅支持同酒店房型.")
-        if item["closed"]:
-            raise BusinessError("该酒店已暂停接受预订.")
-        if stay.guests > item["max_guests"]:
-            raise BusinessError("人数超过该房型容量.")
-        return item
-
-    @staticmethod
     def result(row):
         return Submission(
             RequestState(row["state"]), row["booking_id"], row["challenge"], row["matched_booking"]
@@ -151,7 +140,7 @@ class BookingService:
             elif decision:
                 raise BusinessError("当前请求没有待处理的相同行程提醒.")
 
-            item = self.validate_offer(db, stay)
+            item = CatalogQuery.validate_offer(db, stay)
             if result.state == RequestState.OPEN:
                 matched = db.execute(
                     """SELECT id FROM bookings WHERE customer=? AND room_type=? AND arrival=?
@@ -228,7 +217,7 @@ class BookingService:
             if not expired:
                 itinerary_changed = order.revision.stay.itinerary != stay.itinerary
                 if itinerary_changed:
-                    self.validate_offer(db, stay, order.hotel)
+                    CatalogQuery.validate_offer(db, stay, order.hotel)
                     prices = InventoryService.quote(db, stay)
                     InventoryService.apply(db, booking_id, stay)
                 else:

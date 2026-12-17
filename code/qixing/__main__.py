@@ -29,7 +29,7 @@ def main():
     parser = argparse.ArgumentParser(description="栖行酒店预订系统")
     parser.add_argument("--db", type=Path, default=Path("data/qixing.sqlite3"), help="数据库位置")
     parser.add_argument("--port", type=int, default=8767, help="本地浏览器端口")
-    parser.add_argument("--demo", action="store_true", help="在空数据库中初始化演示资料")
+    parser.add_argument("--demo", action="store_true", help="在空数据库中初始化课程验收数据")
     parser.add_argument("--init-only", action="store_true", help="初始化数据库后退出")
     args = parser.parse_args()
     if not 0 <= args.port <= 65535:

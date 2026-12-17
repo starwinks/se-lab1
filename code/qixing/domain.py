@@ -2,7 +2,7 @@
 
 from dataclasses import dataclass
 from datetime import date, datetime, timedelta, timezone
-from decimal import Decimal, InvalidOperation
+from decimal import Context, Decimal, InvalidOperation, localcontext
 from enum import StrEnum
 from time import time_ns
 
@@ -101,12 +101,14 @@ def cents(value: str) -> int:
         amount = Decimal(value)
         if not amount.is_finite() or not 0 <= amount <= 1_000_000:
             raise InvalidOperation
-        scaled = amount * 100
-        if scaled != scaled.to_integral_value():
-            raise InvalidOperation
+        with localcontext(Context(prec=16)):
+            rounded = amount.quantize(Decimal("0.01"))
+            if amount != rounded:
+                raise InvalidOperation
+            cents_value = int(rounded * 100)
     except (InvalidOperation, ValueError) as error:
         raise BusinessError("金额须为有效非负数, 最多保留两位小数.", 400) from error
-    return int(scaled)
+    return cents_value
 
 
 def money(value: int) -> str:
